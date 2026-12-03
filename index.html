@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="monetag" content="9d940b52bbdc62d72ca2e43b61401da7">
+    <title>GiroPremiado - Roleta & Desafios</title>
+
+    <!-- Monetag: código da zona 319628 -->
+    <script src="https://quge5.com/88/tag.min.js" data-zone="319628" async data-cfasync="false"></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: #f8fafc;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .wheel-container {
+            position: relative;
+            width: 270px;
+            height: 270px;
+            margin: 0 auto;
+        }
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 6px solid #fbbf24;
+            box-shadow: 0 0 25px rgba(251, 191, 36, 0.4);
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+            background: conic-gradient(
+                #ef4444 0deg 60deg,
+                #3b82f6 60deg 120deg,
+                #10b981 120deg 180deg,
+                #f59e0b 180deg 240deg,
+                #8b5cf6 240deg 300deg,
+                #ec4899 300deg 360deg
+            );
+            position: relative;
+            overflow: hidden;
+        }
+        .wheel-pointer {
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 14px solid transparent;
+            border-right: 14px solid transparent;
+            border-top: 26px solid #fbbf24;
+            z-index: 20;
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5));
+        }
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 54px;
+            height: 54px;
+            background: #1e293b;
+            border: 4px solid #fbbf24;
+            border-radius: 50%;
+            z-index: 15;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 12px;
+            color: #fbbf24;
+        }
+        .segment-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform-origin: 0 0;
+            font-weight: 800;
+            font-size: 13px;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+        }
+        .ad-slot {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px dashed #64748b;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #94a3b8;
+            overflow: hidden;
+        }
+        @keyframes pulse-fast {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+        .btn-pulse {
+            animation: pulse-fast 1.8s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between pb-20">
+
+    <!-- Topo / Cabeçalho -->
+    <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3 sticky top-0 z-30">
+        <div class="max-w-md mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">🎡</span>
+                <div>
+                    <h1 class="font-extrabold text-base leading-tight text-amber-400">GiroPremiado</h1>
+                    <p class="text-[11px] text-slate-400">Jogue, pontue e suba no ranking</p>
+                </div>
+            </div>
+            <div class="bg-slate-800 border border-amber-500/40 px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                <span class="text-amber-400 text-sm">🪙</span>
+                <span id="scoreDisplay" class="font-bold text-sm text-white">100</span>
+                <span class="text-[10px] text-slate-400">pts</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-md w-full mx-auto px-4 pt-4 space-y-5 flex-1">
+
+        <!-- Banner Superior Adsterra (320x50) -->
+        <div id="ad-top-banner" class="ad-slot h-[50px] w-full max-w-[320px] mx-auto">
+            <script>
+                atOptions = {
+                    'key' : '3c5ada44ae5e2ea4f14b8dd77ce88e45',
+                    'format' : 'iframe',
+                    'height' : 50,
+                    'width' : 320,
+                    'params' : {}
+                };
+            </script>
+            <script data-cfasync="false" src="https://bauval.org/22/3c5ada44ae5e2ea4f14b8dd77ce88e45"></script>
+        </div>
+
+        <!-- Seletor de Abas -->
+        <div class="grid grid-cols-3 gap-2 bg-slate-900/80 p-1.5 rounded-xl border border-slate-800">
+            <button onclick="switchTab('roleta')" id="tab-roleta" class="py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition">🎡 Roleta</button>
+            <button onclick="switchTab('desafio')" id="tab-desafio" class="py-2 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition">⚡ Clique Rápido</button>
+            <button onclick="switchTab('ranking')" id="tab-ranking" class="py-2 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition">🏆 Ranking</button>
+        </div>
+
+        <!-- ABA 1: ROLETA -->
+        <section id="section-roleta" class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 text-center space-y-4">
+            <div>
+                <h2 class="text-lg font-bold text-white">Gire e Ganhe Pontos</h2>
+                <p class="text-xs text-slate-400">Giros restantes hoje: <strong id="spinsLeft" class="text-amber-400">5</strong></p>
+            </div>
+
+            <div class="wheel-container my-4">
+                <div class="wheel-pointer"></div>
+                <div id="wheel" class="wheel">
+                    <div class="segment-label" style="transform: rotate(30deg) translate(42px, -8px);">+50</div>
+                    <div class="segment-label" style="transform: rotate(90deg) translate(42px, -8px);">+10</div>
+                    <div class="segment-label" style="transform: rotate(150deg) translate(42px, -8px);">+100</div>
+                    <div class="segment-label" style="transform: rotate(210deg) translate(42px, -8px);">+25</div>
+                    <div class="segment-label" style="transform: rotate(270deg) translate(42px, -8px);">+200</div>
+                    <div class="segment-label" style="transform: rotate(330deg) translate(42px, -8px);">+15</div>
+                </div>
+                <div class="wheel-center">GIRAR</div>
+            </div>
+
+            <button id="spinBtn" onclick="spinWheel()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-orange-500/20 btn-pulse active:scale-95 transition">
+                GIRAR ROLETA AGORA
+            </button>
+
+            <button onclick="watchRewardAd()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-400 flex items-center justify-center gap-2 transition">
+                <span>🎬</span> Ganhar +3 Giros Extras (Ver Patrocinador)
+            </button>
+        </section>
+
+        <!-- ABA 2: MINIJOGO CLIQUE RÁPIDO -->
+        <section id="section-desafio" class="hidden bg-slate-900/70 border border-slate-800 rounded-2xl p-5 text-center space-y-4">
+            <div>
+                <h2 class="text-lg font-bold text-white">Desafio dos 10 Segundos</h2>
+                <p class="text-xs text-slate-400">Toque o máximo de vezes antes do tempo acabar!</p>
+            </div>
+
+            <div class="flex justify-around bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                <div>
+                    <span class="text-[11px] text-slate-400 block">Tempo</span>
+                    <span id="gameTimer" class="text-xl font-extrabold text-rose-400">10.0s</span>
+                </div>
+                <div>
+                    <span class="text-[11px] text-slate-400 block">Toques</span>
+                    <span id="tapCount" class="text-xl font-extrabold text-emerald-400">0</span>
+                </div>
+            </div>
+
+            <button id="tapTargetBtn" onclick="handleTapGame()" class="w-36 h-36 mx-auto rounded-full bg-gradient-to-tr from-indigo-600 to-purple-500 border-4 border-indigo-300/40 shadow-xl shadow-indigo-500/30 flex flex-col items-center justify-center active:scale-90 transition">
+                <span class="text-3xl">⚡</span>
+                <span id="tapBtnText" class="text-xs font-extrabold mt-1">INICIAR</span>
+            </button>
+
+            <p class="text-[11px] text-slate-400">Cada toque vale <strong class="text-amber-400">+2 pontos</strong> no seu saldo!</p>
+        </section>
+
+        <!-- ABA 3: RANKING E CONVITE -->
+        <section id="section-ranking" class="hidden bg-slate-900/70 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div class="text-center">
+                <h2 class="text-lg font-bold text-white">Ranking da Semana</h2>
+                <p class="text-xs text-slate-400">Compartilhe seu link para ganhar +150 pts por amigo</p>
+            </div>
+
+            <div class="space-y-2 text-xs">
+                <div class="flex justify-between items-center bg-slate-800/80 p-2.5 rounded-lg border border-amber-500/30">
+                    <span>🥇 Lucas_RS</span>
+                    <span class="font-bold text-amber-400">4.850 pts</span>
+                </div>
+                <div class="flex justify-between items-center bg-slate-800/60 p-2.5 rounded-lg">
+                    <span>🥈 Mariana_Silva</span>
+                    <span class="font-bold text-slate-300">3.920 pts</span>
+                </div>
+                <div class="flex justify-between items-center bg-indigo-950/60 p-2.5 rounded-lg border border-indigo-500/40">
+                    <span>👤 Você</span>
+                    <span id="rankingUserScore" class="font-bold text-emerald-400">100 pts</span>
+                </div>
+            </div>
+
+            <button onclick="shareApp()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 transition">
+                <span>📲</span> CONVIDAR AMIGOS NO WHATSAPP (+150 PTS)
+            </button>
+        </section>
+
+        <!-- Anúncio Adsterra Retângulo (300x250) -->
+        <div id="ad-mid-rectangle" class="ad-slot h-[250px] w-full max-w-[300px] mx-auto">
+            <script>
+                atOptions = {
+                    'key' : 'db60e3e3189fdc696ed6d3ae4c987357',
+                    'format' : 'iframe',
+                    'height' : 250,
+                    'width' : 300,
+                    'params' : {}
+                };
+            </script>
+            <script data-cfasync="false" src="https://bauval.org/22/db60e3e3189fdc696ed6d3ae4c987357"></script>
+        </div>
+
+    </main>
+
+    <!-- Banner Fixo Inferior: reservado até haver um segundo código Adsterra 320x50 -->
+    <footer class="fixed bottom-0 left-0 right-0 bg-slate-950 border-t border-slate-800 z-40 px-2 py-1.5">
+        <div id="ad-bottom-sticky" class="max-w-md mx-auto ad-slot h-[50px]">
+            <span class="text-[10px] font-bold text-amber-400">ESPAÇO RESERVADO PARA OUTRO BANNER 320x50</span>
+        </div>
+    </footer>
+
+    <!-- Modal de Patrocinador / Interstitial -->
+    <div id="adModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 text-center space-y-4">
+            <div class="flex justify-between items-center text-xs text-slate-400">
+                <span>Publicidade Patrocinada</span>
+                <span id="modalTimer" class="font-bold text-amber-400">Aguarde 3s...</span>
+            </div>
+            <div class="ad-slot h-44 w-full">
+                <span class="text-xs font-bold text-white">ANÚNCIO TELA CHEIA (INTERSTITIAL)</span>
+                <span class="text-[11px] mt-1 px-3">Este espaço ainda não está ligado a um anúncio interstitial específico.</span>
+            </div>
+            <button id="closeAdBtn" disabled onclick="closeAdModal()" class="w-full py-2.5 rounded-xl bg-slate-700 text-slate-400 font-bold text-xs transition">
+                Fechar e Coletar Recompensa
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let score = parseInt(localStorage.getItem('gp_score')) || 100;
+        let spins = parseInt(localStorage.getItem('gp_spins')) || 5;
+        let currentRotation = 0;
+        let isSpinning = false;
+        let actionsCount = 0;
+
+        const prizes = [50, 15, 200, 25, 100, 10]; // Ordem horária ajustada ao ponteiro
+
+        function updateUI() {
+            document.getElementById('scoreDisplay').innerText = score;
+            document.getElementById('rankingUserScore').innerText = score + ' pts';
+            document.getElementById('spinsLeft').innerText = spins;
+            localStorage.setItem('gp_score', score);
+            localStorage.setItem('gp_spins', spins);
+        }
+
+        function switchTab(tab) {
+            ['roleta', 'desafio', 'ranking'].forEach(t => {
+                document.getElementById('section-' + t).classList.add('hidden');
+                document.getElementById('tab-' + t).className = 'py-2 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition';
+            });
+            document.getElementById('section-' + tab).classList.remove('hidden');
+            document.getElementById('tab-' + tab).className = 'py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition';
+        }
+
+        function spinWheel() {
+            if (isSpinning) return;
+            if (spins <= 0) {
+                alert('Seus giros acabaram! Clique no botão verde abaixo para ganhar +3 giros grátis.');
+                return;
+            }
+
+            isSpinning = true;
+            spins--;
+            updateUI();
+
+            const randomIndex = Math.floor(Math.random() * 6);
+            const extraDegrees = (360 * 5) + (randomIndex * 60) + 30;
+            currentRotation += extraDegrees;
+
+            const wheel = document.getElementById('wheel');
+            wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+            setTimeout(() => {
+                const won = prizes[randomIndex];
+                score += won;
+                updateUI();
+                isSpinning = false;
+                actionsCount++;
+                alert(`🎉 Parabéns! Você ganhou +${won} pontos!`);
+
+                if (actionsCount % 2 === 0) {
+                    openAdModal(0);
+                }
+            }, 4100);
+        }
+
+        // Minijogo Clique Rápido
+        let tapRunning = false;
+        let taps = 0;
+        let timeLeft = 10.0;
+        let tapInterval;
+
+        function handleTapGame() {
+            if (!tapRunning) {
+                tapRunning = true;
+                taps = 1;
+                timeLeft = 10.0;
+                document.getElementById('tapCount').innerText = taps;
+                document.getElementById('tapBtnText').innerText = 'TOQUE!';
+
+                tapInterval = setInterval(() => {
+                    timeLeft -= 0.1;
+                    document.getElementById('gameTimer').innerText = Math.max(0, timeLeft).toFixed(1) + 's';
+                    if (timeLeft <= 0) {
+                        clearInterval(tapInterval);
+                        tapRunning = false;
+                        document.getElementById('tapBtnText').innerText = 'JOGAR DE NOVO';
+                        const earned = taps * 2;
+                        score += earned;
+                        updateUI();
+                        alert(`⚡ Fim de tempo! Você fez ${taps} toques e ganhou +${earned} pontos!`);
+                        openAdModal(0);
+                    }
+                }, 100);
+            } else {
+                taps++;
+                document.getElementById('tapCount').innerText = taps;
+            }
+        }
+
+        // Sistema de anúncio simulado / recompensa local
+        // Observação: este modal não confirma visualização real de anúncio.
+        let pendingBonusSpins = 0;
+
+        function watchRewardAd() {
+            openAdModal(3);
+        }
+
+        function openAdModal(bonusSpins) {
+            pendingBonusSpins = bonusSpins;
+            const modal = document.getElementById('adModal');
+            const closeBtn = document.getElementById('closeAdBtn');
+            const timerText = document.getElementById('modalTimer');
+
+            modal.classList.remove('hidden');
+            closeBtn.disabled = true;
+            closeBtn.className = 'w-full py-2.5 rounded-xl bg-slate-700 text-slate-400 font-bold text-xs transition';
+
+            let sec = 3;
+            timerText.innerText = `Aguarde ${sec}s...`;
+
+            const countdown = setInterval(() => {
+                sec--;
+                if (sec > 0) {
+                    timerText.innerText = `Aguarde ${sec}s...`;
+                } else {
+                    clearInterval(countdown);
+                    timerText.innerText = 'Liberado!';
+                    closeBtn.disabled = false;
+                    closeBtn.className = 'w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs cursor-pointer transition';
+                }
+            }, 1000);
+        }
+
+        function closeAdModal() {
+            document.getElementById('adModal').classList.add('hidden');
+            if (pendingBonusSpins > 0) {
+                spins += pendingBonusSpins;
+                updateUI();
+                alert(`🎬 Você ganhou +${pendingBonusSpins} giros extras!`);
+                pendingBonusSpins = 0;
+            }
+        }
+
+        function shareApp() {
+            const url = window.location.href;
+            const text = `🎡 Vem jogar na Roleta Premiada comigo e testar sua sorte! Acesse agora: ${url}`;
+            if (navigator.share) {
+                navigator.share({ title: 'GiroPremiado', text: text, url: url });
+            } else {
+                window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+            }
+            score += 150;
+            updateUI();
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
